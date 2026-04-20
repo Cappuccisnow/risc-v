@@ -1,0 +1,36 @@
+1. ADDI x10, x0, 5 (load 5 into x10)
+    I type 
+    Opcode [opcode]: 0010011
+    Des reg [rd]: save to x10 (binary 01010)
+    funct3 [funct3]: 000 for ADD
+    Src reg [rs1]: adding to x0 (binary 00000)
+    Immediate [imm]: adding 5 (12-bit binary 000000000101)
+   
+    [imm][rs1][funct3][rd][opcode]
+    [000000000101][00000][000][01010][0010011]
+    to hex = 00500513
+
+2. ADDI x11, x0, 7 (load 7 into x11)
+
+    [imm][rs1][funct3][rd][opcode]
+    [000000000111][00000][000][01011][0010011]
+    to hex = 00700593
+
+3. ADD x12, x10, x11 (x12 = 5 + 7)
+
+    [funct7][rs2][rs1][funct3][rd][opcode]
+    [0000000][01011][01010][000][01100][0110011]
+    to hex = 00b50633
+
+4. SW x12, 4(x0) (store x12 into dmem at address 0 + 4)
+    4 as imm[11:0] = 000000000100
+
+    [imm 11:5][rs2][rs1][funct3][imm 4:0][opcode]
+
+    [imm 11:5]: 0000000
+    [rs2]: 01100 (x12)
+    [rs1]: 00000 (x0)
+    [funct3]: 010
+    [imm 4:0]: 00100
+    [opcode]: 0100011
+    to hex = 00c02223
