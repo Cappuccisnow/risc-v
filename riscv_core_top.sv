@@ -49,6 +49,8 @@ module riscv_core_top (
     logic pc_src; //jump decision
 
     //hazard
+    logic stall_pc;
+    logic stall_if_id;
     logic flush_if_id;
     logic flush_id_ex;
     logic flush_ex_mem;
@@ -62,8 +64,12 @@ module riscv_core_top (
 
     //INSTRUCTION FETCH
     always_ff @(posedge clk or negedge reset_n) begin
-        if (!reset_n)   if_pc <= 32'd0;
-        else            if_pc <= if_next_pc; 
+        if (!reset_n) begin
+            if_pc <= 32'd0;
+        end 
+        else if (!stall_pc) begin
+            if_pc <= if_next_pc; 
+        end
     end 
 
     assign pc_out = if_pc;
@@ -75,6 +81,7 @@ module riscv_core_top (
         .clk     (clk),
         .reset_n (reset_n),
         .flush   (flush_if_id),
+        .stall   (stall_if_id),
         .if_pc   (if_pc),
         .if_instr(inst_in),
         .id_pc   (id_pc),
@@ -202,6 +209,12 @@ module riscv_core_top (
 
     riscv_hazard_unit riscv_hazard_unit (
         .pc_src      (pc_src),
+        .ex_mem_read (ex_mem_read),
+        .ex_rd_addr  (ex_rd_addr),
+        .id_rs1_addr (id_rs1_addr),
+        .id_rs2_addr (id_rs2_addr),
+        .stall_pc    (stall_pc),
+        .stall_if_id (stall_if_id),
         .flush_if_id (flush_if_id),
         .flush_id_ex (flush_id_ex),
         .flush_ex_mem(flush_ex_mem)

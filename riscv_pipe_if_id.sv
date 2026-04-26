@@ -4,6 +4,7 @@ module riscv_pipe_if_id (
     input logic clk,
     input logic reset_n,
     input logic flush,
+    input logic stall,
     input logic [31:0] if_pc,
     input logic [31:0] if_instr,
     output logic [31:0] id_pc,
@@ -22,7 +23,7 @@ module riscv_pipe_if_id (
             id_pc <= 32'd0;
             id_instr <= 32'h00000013;
         end
-        else begin
+        else if (!stall) begin
             id_pc <= if_pc;
             id_instr <= if_instr;
         end
