@@ -17,6 +17,7 @@ module riscv_control_unit (
     localparam LOAD = 7'b0000011; //lw, lh, lb
     localparam STORE = 7'b0100011; //sw, sh, sb
     localparam BRANCH = 7'b1100011; //beq, bne, blt, bge
+    localparam LUI = 7'b0110111; //
 
     always_comb begin
         branch = 1'b0;
@@ -63,6 +64,13 @@ module riscv_control_unit (
                 alu_op = 2'b01;
             end
 
+            LUI: begin
+                //lui x1, 0x40010
+                alu_src = 1'b1;
+                reg_write = 1'b1;
+                alu_op = 2'b00;
+            end
+            
             default: begin
                 illegal_instr = 1'b1;
             end

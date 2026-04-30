@@ -4,6 +4,7 @@ module riscv_pipe_id_ex (
     input logic clk,
     input logic reset_n,
     input logic flush,
+    input logic stall,
 
     //in from ID
     input logic id_reg_write,
@@ -57,7 +58,7 @@ module riscv_pipe_id_ex (
             ex_rs2_addr <= 5'b0;
             ex_rd_addr <= 5'b0;
         end
-        else begin
+        else if (!stall) begin
             ex_reg_write <= id_reg_write;
             ex_mem_to_reg <= id_mem_to_reg;
             ex_branch <= id_branch;

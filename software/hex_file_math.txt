@@ -1,0 +1,18 @@
+1. load the base address into x1
+    lui x1, 0x40010     # x1 = 0x4001_0000
+
+2. set target address in peripheral (offset 0x00)
+    addi x2, x0, 0x50   # x2 = 0x50
+    sw x2, 0(x1)        # write 0x50 to 0x4001_0000
+
+3. push payload data into tx fifo (offset 0x04) 
+    addi x3, x0, 0xAB   # x3 = 0xAB
+    sw x3, 4(x1)        # write 0xAB to 0x4001_0004
+
+4. start trigger (offset 0x08)
+    addi x4, x0, 0x01   # x4 = 1
+    sw x4, 8(x1)        # write 1 to 0x4001_0008
+
+5. infinite loop to halt the cpu so it doesnt execute garbage
+    halt: 
+    jal x0, halt        # jump to halt

@@ -4,6 +4,7 @@ module riscv_pipe_ex_mem (
     input logic clk,
     input logic reset_n,
     input logic flush,
+    input logic stall,
 
     //in from EX
     input logic ex_reg_write,
@@ -45,7 +46,7 @@ module riscv_pipe_ex_mem (
             mem_pc_target <= 32'b0;
             mem_zero_flag <= 1'b0;
         end
-        else begin
+        else if (!stall) begin
             mem_reg_write <= ex_reg_write;
             mem_mem_to_reg <= ex_mem_to_reg;
             mem_branch <= ex_branch;

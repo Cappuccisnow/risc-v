@@ -8,8 +8,15 @@ module riscv_hazard_unit (
     input logic [4:0] id_rs1_addr,
     input logic [4:0] id_rs2_addr,
 
+    //axi memory stall
+    input logic mem_stall, 
+
     output logic stall_pc,
     output logic stall_if_id,
+    output logic stall_id_ex,
+    output logic stall_ex_mem,
+    output logic stall_mem_wb, 
+
     output logic flush_if_id,
     output logic flush_id_ex,
     output logic flush_ex_mem
@@ -28,31 +35,38 @@ module riscv_hazard_unit (
         end
     end
 
-    always_comb begin
-        if (pc_src) begin
-            //priority 1: branch taken
-            //flush thr wrong inst out, no stall
-            stall_pc = 1'b0;
-            stall_if_id = 1'b0;
+    always_comb begin        
+        stall_pc = 1'b0;
+        stall_if_id = 1'b0;
+        stall_id_ex = 1'b0;
+        stall_ex_mem = 1'b0;
+        stall_mem_wb = 1'b0;
+        flush_if_id = 1'b0;
+        flush_id_ex = 1'b0;
+        flush_ex_mem = 1'b0;
+    
+        if (mem_stall) begin
+            //priority 1: global axi freeze
+            //stall all
+            stall_pc = 1'b1;
+            stall_if_id = 1'b1;
+            stall_id_ex = 1'b1;
+            stall_ex_mem = 1'b1;
+            stall_mem_wb = 1'b1;         
+        end 
+        else if (pc_src) begin
+            //priority 2: branch taken
+            //flush wrong inst out
             flush_if_id = 1'b1;
             flush_id_ex = 1'b1;
             flush_ex_mem = 1'b1;
         end
         else if (load_use_hazard) begin
-            //priority 2: load use hazard
+            //priority 3: load use hazard
             //freeze PC and ID stage, inject bubble into EX
             stall_pc = 1'b1;
-            stall_if_id = 1'b0;
-            flush_if_id = 1'b0;
+            stall_if_id = 1'b1;
             flush_id_ex = 1'b1;
-            flush_ex_mem = 1'b0;
-        end
-        else begin
-            stall_pc = 1'b0;
-            stall_if_id = 1'b0;
-            flush_if_id = 1'b0;
-            flush_id_ex = 1'b0;
-            flush_ex_mem = 1'b0;
         end
     end
 

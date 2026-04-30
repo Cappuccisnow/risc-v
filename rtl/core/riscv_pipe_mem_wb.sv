@@ -3,6 +3,7 @@
 module riscv_pipe_mem_wb (
     input logic clk,
     input logic reset_n,
+    input logic stall,
 
     //in from MEM
     input logic mem_reg_write,
@@ -29,7 +30,7 @@ module riscv_pipe_mem_wb (
             wb_data_rdata <= 32'b0;
             wb_rd_addr <= 5'b0;
         end
-        else begin
+        else if (!stall) begin
             wb_reg_write <= mem_reg_write;
             wb_mem_to_reg <= mem_mem_to_reg;
             wb_alu_result <= mem_alu_result;

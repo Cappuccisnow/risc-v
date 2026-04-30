@@ -4,6 +4,8 @@ module riscv_core_top (
     input logic clk,
     input logic reset_n,
 
+    input logic mem_stall,
+
     output logic [31:0] pc_out,
     input logic [31:0] inst_in,
 
@@ -51,6 +53,9 @@ module riscv_core_top (
     //hazard
     logic stall_pc;
     logic stall_if_id;
+    logic stall_id_ex;
+    logic stall_ex_mem;
+    logic stall_mem_wb;
     logic flush_if_id;
     logic flush_id_ex;
     logic flush_ex_mem;
@@ -90,7 +95,7 @@ module riscv_core_top (
 
 
     //INSTRUCTION DECODE
-    assign id_rs1_addr = id_inst[19:15];
+    assign id_rs1_addr = (id_inst[6:0] == 7'b0110111) ? 5'd0 : id_inst[19:15];
     assign id_rs2_addr = id_inst[24:20];
     assign id_rd_addr = id_inst[11:7];
 
@@ -123,9 +128,9 @@ module riscv_core_top (
         .reg_write(wb_reg_write),
         .rd_addr  (wb_rd_addr),
         .wr_data  (wb_reg_wdata),
-        .rs1_addr (id_inst[19:15]),
+        .rs1_addr (id_rs1_addr),
         .rs1_data (id_rs1_data),
-        .rs2_addr (id_inst[24:20]),
+        .rs2_addr (id_rs2_addr),
         .rs2_data (id_rs2_data)
     );
 
@@ -133,6 +138,7 @@ module riscv_core_top (
     riscv_pipe_id_ex riscv_pipe_id_ex (
         .clk          (clk),
         .reset_n      (reset_n),
+        .stall         (stall_id_ex),
         .flush        (flush_id_ex),
         .id_reg_write (id_reg_write),
         .id_mem_to_reg(id_mem_to_reg),
@@ -213,8 +219,12 @@ module riscv_core_top (
         .ex_rd_addr  (ex_rd_addr),
         .id_rs1_addr (id_rs1_addr),
         .id_rs2_addr (id_rs2_addr),
+        .mem_stall   (mem_stall),
         .stall_pc    (stall_pc),
         .stall_if_id (stall_if_id),
+        .stall_id_ex (stall_id_ex),
+        .stall_ex_mem(stall_ex_mem),
+        .stall_mem_wb(stall_mem_wb),
         .flush_if_id (flush_if_id),
         .flush_id_ex (flush_id_ex),
         .flush_ex_mem(flush_ex_mem)
@@ -225,6 +235,7 @@ module riscv_core_top (
         .clk           (clk),
         .reset_n       (reset_n),
         .flush         (flush_ex_mem),
+        .stall         (stall_ex_mem),
         .ex_reg_write  (ex_reg_write),
         .ex_mem_to_reg (ex_mem_to_reg),
         .ex_branch     (ex_branch),
@@ -257,6 +268,7 @@ module riscv_core_top (
     riscv_pipe_mem_wb riscv_pipe_mem_wb (
         .clk           (clk),
         .reset_n       (reset_n),
+        .stall         (stall_mem_wb),
         .mem_reg_write (mem_reg_write),
         .mem_mem_to_reg(mem_mem_to_reg),
         .mem_alu_result(mem_alu_result),
